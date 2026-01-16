@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provador de Fórmulas Proposicionais</title>
+    <script src="lexico.js"></script>
+    <script src="sintatico.js"></script>
+    <script src="tableaux.js"></script>
+    <script src="tabelaVerdade.js"></script>
+</head>
+<body>
+    <h1>Provador de Fórmulas Proposicionais</h1>
+    <label for="formula">Digite a fórmula proposicional:</label>
+    <input type="text" id="formula" placeholder="Ex: (A>B)^B">
+    <button onclick="testarFormula()">Testar</button>
+    
+    <h2>Resultados:</h2>
+    <p id="resultadoSintatico"></p>
+    <p id="resultadoTautologia"></p>
+    <h3>Tabela Verdade:</h3>
+    <table border="1" id="tabelaVerdade"></table>
+
+    <script>
+        function testarFormula() {
+            let formula = document.getElementById("formula").value;
+            let analisadorLexico = new Lexico();
+            let analisadorSintatico = new Sintatico();
+            let tableaux = new Tableaux();
+            let tabela = new TabelaVerdade();
+            
+            try {
+                let tokens = analisadorLexico.analisar(formula);
+                if (!analisadorSintatico.validar(tokens)) {
+                    document.getElementById("resultadoSintatico").textContent = "Erro: Fórmula mal formulada.";
+                    return;
+                }
+                
+                document.getElementById("resultadoSintatico").textContent = "Fórmula bem formulada!";
+                let ehTautologia = tableaux.ehTautologia(formula);
+                document.getElementById("resultadoTautologia").textContent = ehTautologia ? "A fórmula é uma tautologia!" : "A fórmula NÃO é uma tautologia!";
+                
+                let tabelaVerdade = tabela.gerarTabela(formula);
+                let tabelaHTML = document.getElementById("tabelaVerdade");
+                tabelaHTML.innerHTML = "";
+                
+                let cabecalho = document.createElement("tr");
+                Object.keys(tabelaVerdade[0]).forEach(variavel => {
+                    let th = document.createElement("th");
+                    th.textContent = variavel;
+                    cabecalho.appendChild(th);
+                });
+                tabelaHTML.appendChild(cabecalho);
+                
+                tabelaVerdade.forEach(linha => {
+                    let tr = document.createElement("tr");
+                    Object.values(linha).forEach(valor => {
+                        let td = document.createElement("td");
+                        td.textContent = valor ? "V" : "F";
+                        tr.appendChild(td);
+                    });
+                    tabelaHTML.appendChild(tr);
+                });
+                
+            } catch (error) {
+                document.getElementById("resultadoSintatico").textContent = "Erro: " + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
